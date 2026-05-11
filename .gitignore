@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/config.json
+data/sessions.json
+docs/sessions/
+docs/antigravity-outbox/
+*.log

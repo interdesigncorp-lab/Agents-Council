@@ -1,0 +1,71 @@
+{
+  "schema": "council.antigravity_bridge_config.v1",
+  "modeDefault": "audit",
+  "inbound": {
+    "enabled": true,
+    "adapter": "file_watcher",
+    "outputRoots": [
+      "./examples/antigravity-output"
+    ],
+    "quietPeriodMs": 2000,
+    "dedupeBy": [
+      "auditTarget",
+      "artifactHash"
+    ],
+    "includeGitDiff": true,
+    "maxPromptDiffBytes": 60000
+  },
+  "outbound": {
+    "enabled": false,
+    "adapter": "manual_clipboard",
+    "autonomousRequiresApproval": true,
+    "directiveOutbox": "./docs/antigravity-outbox",
+    "approvalNotifications": {
+      "writeApprovedMarkdown": true,
+      "notify": false
+    },
+    "candidateAdapters": {
+      "cli_chat": {
+        "enabled": false,
+        "command": "antigravity",
+        "args": [
+          "chat",
+          "--mode",
+          "agent",
+          "--reuse-window"
+        ],
+        "attachDirectiveFile": true
+      },
+      "file_drop": {
+        "enabled": false,
+        "inboxRoot": "./docs/antigravity-inbox",
+        "writeEnvelopeJson": true,
+        "writeDirectiveMarkdown": true
+      },
+      "manual_clipboard": {
+        "enabled": true,
+        "showDirectiveInUi": true,
+        "copyToClipboard": true
+      },
+      "url_scheme": {
+        "enabled": false,
+        "scheme": "antigravity",
+        "maxUrlBytes": 4096
+      }
+    }
+  },
+  "sessionContext": {
+    "northStarGlob": "./docs/north_star/*.md",
+    "adrGlob": "./docs/adr/*.md",
+    "previousSessionLimit": 5,
+    "redactSecrets": true
+  },
+  "auditRules": {
+    "minimumRoundsBeforeApproval": 2,
+    "maximumRoundsBeforeHumanPause": 3,
+    "requireAllLatestMarkersGreen": true,
+    "requireDevilAdvocate": true,
+    "diversityWarningGreenRateAbove": 0.95,
+    "diversityWarningGreenRateBelow": 0.05
+  }
+}
