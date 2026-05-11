@@ -41,7 +41,7 @@ test("runTaskConversationRound records human prompt, pm message, and Antigravity
   assert.equal(conversation.status, "running");
   assert.ok(conversation.messages.some((message) => message.actor === "human" && message.content === "Start this"));
   assert.ok(conversation.messages.some((message) => message.actor === "pm"));
-  assert.match(latestAntigravityDirective(conversation) ?? "", /Provider health tracking/);
+  assert.match(latestAntigravityDirective(conversation) ?? "", /Track provider health/);
   assert.match(latestAntigravityDirective(conversation) ?? "", /Start this/);
 });
 

@@ -1,43 +1,16 @@
 [
   {
-    "id": "8feae262-043e-4e1a-afc0-76eb5fcd57cf",
-    "title": "A non-streaming decompose() endpoint még mindig nincs withFallback()",
-    "status": "backlog",
-    "markdown": "## Leírás\n\n## - kkkkkú\n\nhjjhjjhhkkhhk`code`\n\n**valami**\n\n**---**\n\n**teszt**\n\nvalami\n\n---\n\n---\n\nA non-streaming decompose() endpoint még mindig nincs withFallback() mögött. A DecomposeTask UC-ben van a provider routing, de retry/fallback chain nincs. Ez a táblázat utolsó hiányossága.\n\nRefaktorálni a DecomposeTask::suggest()-et úgy, hogy withFallback()-en keresztül fusson:\n\n1. A UC kapjon LlmGateway injection-t (már van? ellenőrizd)\n2. A suggest() metódusban: a TaskDecomposer hívása withFallback()\n\ncallable-ben legyen\n\n1. Az MCP DecomposeTaskTool ugyanezt a UC-t használja, így ott is\n\nautomatikusan kap withFallback-et\n\n1. Minimum 4 új teszt:\n\n- Happy path az UC-ben\n- Fallback chain az UC-ben\n- All providers fail\n- MCP tool-on keresztül is fallback-el\n\nMielőtt implementálsz, mutasd meg a tervezett aláírás-változásokat és a TaskDecomposer interakciót — érteni akarom, hogy a withFallback callable miként kapja meg a TaskDecomposer-t.\n\nA 14 pontos audit végén külön figyelj:\n\n- A TaskDecomposer most már 3 helyről hívható: web controller, MCP\n\ntool, UC. Mind a 3 hívási pontot bizonyítsd teszttel.\n\n- Convention test bővítve: ha új AI use case kerül a kódbázisba, a\n\ntest fogja meg, ha nincs withFallback mögött\n\nMit hagytál ki? 3 dolog.\n\n## Kontextus\n\nA feladat chatből lett létrehozva, és a council azonnal elindította a feldolgozását.",
-    "acceptanceCriteria": "",
-    "definitionOfDone": "",
-    "images": [],
-    "createdAt": "2026-05-10T18:26:17.596Z",
-    "updatedAt": "2026-05-11T19:24:36.949Z",
-    "lastRunAt": "2026-05-10T18:26:17.596Z",
-    "antigravityModel": "Gemini 3.1 Pro (High)",
-    "order": 0
-  },
-  {
-    "id": "fc4287e5-6015-4bc3-91c4-200793e68abd",
-    "title": "A non-streaming decompose() endpoint még mindig nincs withFallback()",
-    "status": "backlog",
-    "markdown": "## Leírás\n\nA non-streaming decompose() endpoint még mindig nincs withFallback() \nmögött. A DecomposeTask UC-ben van a provider routing, de retry/fallback \nchain nincs. Ez a táblázat utolsó hiányossága.\n\nRefaktorálni a DecomposeTask::suggest()-et úgy, hogy withFallback()-en \nkeresztül fusson:\n\n1. A UC kapjon LlmGateway injection-t (már van? ellenőrizd)\n2. A suggest() metódusban: a TaskDecomposer hívása withFallback() \n   callable-ben legyen\n3. Az MCP DecomposeTaskTool ugyanezt a UC-t használja, így ott is \n   automatikusan kap withFallback-et\n4. Minimum 4 új teszt:\n   - Happy path az UC-ben\n   - Fallback chain az UC-ben\n   - All providers fail\n   - MCP tool-on keresztül is fallback-el\n\nMielőtt implementálsz, mutasd meg a tervezett aláírás-változásokat \nés a TaskDecomposer interakciót — érteni akarom, hogy a withFallback \ncallable miként kapja meg a TaskDecomposer-t.\n\nA 14 pontos audit végén külön figyelj:\n- A TaskDecomposer most már 3 helyről hívható: web controller, MCP \n  tool, UC. Mind a 3 hívási pontot bizonyítsd teszttel.\n- Convention test bővítve: ha új AI use case kerül a kódbázisba, a \n  test fogja meg, ha nincs withFallback mögött\n\nMit hagytál ki? 3 dolog.\n\n## Kontextus\n\nA feladat chatből lett létrehozva, és a council azonnal elindította a feldolgozását.\n",
-    "acceptanceCriteria": "",
-    "definitionOfDone": "",
-    "images": [],
-    "createdAt": "2026-05-10T18:15:26.188Z",
-    "updatedAt": "2026-05-11T19:24:36.949Z",
-    "lastRunAt": "2026-05-10T18:15:26.188Z",
-    "order": 1,
-    "antigravityModel": "Gemini 3.1 Pro (High)"
-  },
-  {
     "id": "ed301144-f7d7-4d97-834c-5fceb5904004",
-    "title": "Új fejlesztési feladat",
+    "title": "Példa feladat 5",
     "status": "backlog",
     "markdown": "## Leírás\nasa\n\n## Kontextus\n\ndadas",
     "acceptanceCriteria": "",
     "definitionOfDone": "",
     "images": [],
     "createdAt": "2026-05-10T16:31:24.399Z",
-    "updatedAt": "2026-05-11T19:24:36.949Z",
-    "order": 2
+    "updatedAt": "2026-05-11T20:20:56.749Z",
+    "order": 0,
+    "antigravityModel": "Gemini 3.1 Pro (High)"
   },
   {
     "id": "63fe0487-a6b0-44dc-8635-84a33e227548",
@@ -48,16 +21,16 @@
     "definitionOfDone": "",
     "images": [],
     "createdAt": "2026-05-10T16:52:53.968Z",
-    "updatedAt": "2026-05-11T19:24:40.120Z",
+    "updatedAt": "2026-05-11T20:20:56.749Z",
     "lastRunAt": "2026-05-11T19:24:40.120Z",
-    "order": 3,
+    "order": 1,
     "antigravityModel": "Gemini 3.1 Pro (High)"
   },
   {
     "id": "cf12223b-a4e4-49e8-acc5-cb2cc54edb28",
     "title": "Új fejlesztési feladat 2",
     "status": "waiting",
-    "order": 4,
+    "order": 2,
     "providerId": "anthropic",
     "antigravityModel": "Gemini 3.1 Pro (High)",
     "markdown": "## Biztonsági fékek (Fail-safes): Ha hiba van, ha az agentek nem tudnak megegyezni és elérik a beállított limitet (maxRounds), vagy te menet közben kikapcsolod, a ciklus egy break-kel biztonságosan kilép, és a feladat in_progress (vagy paused) marad, emberi beavatkozást várva.\n\nezt tezsteld hogy működik e",
@@ -65,6 +38,34 @@
     "definitionOfDone": "",
     "images": [],
     "createdAt": "2026-05-11T19:23:54.598Z",
-    "updatedAt": "2026-05-11T19:24:36.949Z"
+    "updatedAt": "2026-05-11T20:20:56.749Z"
+  },
+  {
+    "id": "8feae262-043e-4e1a-afc0-76eb5fcd57cf",
+    "title": "Példa feladat 3",
+    "status": "waiting",
+    "markdown": "## Leírás\n\n## - kkkkkú\n\nhjjhjjhhkkhhk`code`\n\n**valami**\n\n**---**\n\n**teszt**\n\nvalami\n\n---\n\n---\n\nA non-streaming decompose() endpoint még mindig nincs withFallback() mögött. A DecomposeTask UC-ben van a provider routing, de retry/fallback chain nincs. Ez a táblázat utolsó hiányossága.\n\nRefaktorálni a DecomposeTask::suggest()-et úgy, hogy withFallback()-en keresztül fusson:\n\n1. A UC kapjon LlmGateway injection-t (már van? ellenőrizd)\n2. A suggest() metódusban: a TaskDecomposer hívása withFallback()\n\ncallable-ben legyen\n\n1. Az MCP DecomposeTaskTool ugyanezt a UC-t használja, így ott is\n\nautomatikusan kap withFallback-et\n\n1. Minimum 4 új teszt:\n\n- Happy path az UC-ben\n- Fallback chain az UC-ben\n- All providers fail\n- MCP tool-on keresztül is fallback-el\n\nMielőtt implementálsz, mutasd meg a tervezett aláírás-változásokat és a TaskDecomposer interakciót — érteni akarom, hogy a withFallback callable miként kapja meg a TaskDecomposer-t.\n\nA 14 pontos audit végén külön figyelj:\n\n- A TaskDecomposer most már 3 helyről hívható: web controller, MCP\n\ntool, UC. Mind a 3 hívási pontot bizonyítsd teszttel.\n\n- Convention test bővítve: ha új AI use case kerül a kódbázisba, a\n\ntest fogja meg, ha nincs withFallback mögött\n\nMit hagytál ki? 3 dolog.\n\n## Kontextus\n\nA feladat chatből lett létrehozva, és a council azonnal elindította a feldolgozását.",
+    "acceptanceCriteria": "",
+    "definitionOfDone": "",
+    "images": [],
+    "createdAt": "2026-05-10T18:26:17.596Z",
+    "updatedAt": "2026-05-11T20:20:56.749Z",
+    "lastRunAt": "2026-05-10T18:26:17.596Z",
+    "antigravityModel": "Gemini 3.1 Pro (High)",
+    "order": 3
+  },
+  {
+    "id": "fc4287e5-6015-4bc3-91c4-200793e68abd",
+    "title": "Példa feladat 4",
+    "status": "waiting",
+    "markdown": "## Leírás\n\nA non-streaming decompose() endpoint még mindig nincs withFallback() \nmögött. A DecomposeTask UC-ben van a provider routing, de retry/fallback \nchain nincs. Ez a táblázat utolsó hiányossága.\n\nRefaktorálni a DecomposeTask::suggest()-et úgy, hogy withFallback()-en \nkeresztül fusson:\n\n1. A UC kapjon LlmGateway injection-t (már van? ellenőrizd)\n2. A suggest() metódusban: a TaskDecomposer hívása withFallback() \n   callable-ben legyen\n3. Az MCP DecomposeTaskTool ugyanezt a UC-t használja, így ott is \n   automatikusan kap withFallback-et\n4. Minimum 4 új teszt:\n   - Happy path az UC-ben\n   - Fallback chain az UC-ben\n   - All providers fail\n   - MCP tool-on keresztül is fallback-el\n\nMielőtt implementálsz, mutasd meg a tervezett aláírás-változásokat \nés a TaskDecomposer interakciót — érteni akarom, hogy a withFallback \ncallable miként kapja meg a TaskDecomposer-t.\n\nA 14 pontos audit végén külön figyelj:\n- A TaskDecomposer most már 3 helyről hívható: web controller, MCP \n  tool, UC. Mind a 3 hívási pontot bizonyítsd teszttel.\n- Convention test bővítve: ha új AI use case kerül a kódbázisba, a \n  test fogja meg, ha nincs withFallback mögött\n\nMit hagytál ki? 3 dolog.\n\n## Kontextus\n\nA feladat chatből lett létrehozva, és a council azonnal elindította a feldolgozását.\n",
+    "acceptanceCriteria": "",
+    "definitionOfDone": "",
+    "images": [],
+    "createdAt": "2026-05-10T18:15:26.188Z",
+    "updatedAt": "2026-05-11T20:20:56.749Z",
+    "lastRunAt": "2026-05-10T18:15:26.188Z",
+    "order": 4,
+    "antigravityModel": "Gemini 3.1 Pro (High)"
   }
 ]

@@ -310,74 +310,27 @@ function looksComplete(reply: string): boolean {
 
 function buildAntigravityDirective(task: CouncilTask, agents: AgentDefinition[], language: AppLanguage, runPrompt = ""): string {
   const chatRequest = runPrompt.trim();
-  if (language === "hu") {
-    return `# Antigravity direktíva
+  const isFollowUp = language === "hu" 
+    ? chatRequest.includes("Antigravity legutóbbi válasza alapján folytasd")
+    : chatRequest.includes("Continue based on Antigravity's latest response");
 
-Feladat: ${task.title}
+  const blocks: string[] = [];
 
-${chatRequest ? `## Aktuális chat kérés\n\n${chatRequest}\n\n` : ""}
-
-## Leírás
-
-${task.markdown || "Nem lett feladatleírás megadva."}
-
-## Acceptance criteria
-
-${task.acceptanceCriteria || "- Töltsd ki a hiányzó acceptance criteria pontokat implementáció előtt."}
-
-## Definition of done
-
-${task.definitionOfDone || "- Foglald össze a változtatásokat, teszteket és fennmaradó kockázatokat."}
-
-## Antigravity modell
-
-${task.antigravityModel ? `- ${task.antigravityModel}` : "- A feladatnál nincs külön Antigravity modell kiválasztva."}
-
-## Résztvevő Agents Council agentek
-
-${agents.map((agent) => `- ${agent.name}: ${agent.role}`).join("\n") || "- Nincs bekapcsolt agent."}
-
-## Elvárt válasz
-
-1. Írd le pontosan, mit változtattál.
-2. Adj tesztbizonyítékot, vagy magyarázd el, miért nem volt tesztelhető.
-3. Sorold fel a fennmaradó kockázatokat vagy nyitott kérdéseket.
-`;
+  if (chatRequest) {
+    blocks.push(chatRequest);
   }
 
-  return `# Antigravity directive
+  // Csak akkor küldjük be a feladatleírást, ha ez az első indító üzenet (nem follow-up)
+  if (!isFollowUp && task.markdown) {
+    blocks.push(task.markdown);
+  }
 
-Task: ${task.title}
-
-${chatRequest ? `## Current chat request\n\n${chatRequest}\n\n` : ""}
-
-## Description
-
-${task.markdown || "No task description was provided."}
-
-## Acceptance criteria
-
-${task.acceptanceCriteria || "- Fill missing acceptance criteria before implementation."}
-
-## Definition of done
-
-${task.definitionOfDone || "- Summarize changes, tests, and remaining risks."}
-
-## Antigravity model
-
-${task.antigravityModel ? `- ${task.antigravityModel}` : "- No task-specific Antigravity model selected."}
-
-## Agents Council agents involved
-
-${agents.map((agent) => `- ${agent.name}: ${agent.role}`).join("\n") || "- No enabled agents configured."}
-
-## Required response
-
-1. Describe exactly what you changed.
-2. Include test evidence or explain why testing was not possible.
-3. List any remaining risk or open question.
-`;
+  return blocks.join("\n\n");
 }
+
+
+
+
 
 function copy(language: AppLanguage) {
   if (language === "hu") {
