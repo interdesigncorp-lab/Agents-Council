@@ -1,109 +1,64 @@
-# Agents Council
+# Antigravity Multiagent Council
 
-Audit-first macOS desktop app for reviewing Antigravity output with a multi-agent LLM council.
+Antigravity Multiagent Council is an advanced, autonomous orchestration system built on Electron and React. It acts as a specialized AI council that evaluates, reviews, and iteratively refines tasks executed by the core Antigravity AI system. By utilizing multiple LLM-powered agents with distinct roles, the system ensures that AI-generated code meets the highest standards before it is accepted.
 
-## Run
+![Dashboard](src/screenshots/image.png)
 
+## Overview
+
+The core philosophy behind the Agents Council is **iterative, multi-perspective review**. Rather than accepting the first output from an AI coding assistant, this tool establishes a "board of directors" (the Agents) that critiques the output based on specialized criteria.
+
+For example, a **CTO Critic** might look for technical debt, a **Security Expert** might look for vulnerabilities, and a **Systems Thinker** might evaluate architectural scalability.
+
+![Agent Configuration](src/screenshots/image2.png)
+
+## Key Features
+
+- **Autonomous Multi-Agent Loop:** Once a task is submitted, the Council takes over. It sends the raw markdown task to Antigravity, waits for the response, and then runs the output through the active agents.
+- **Sequential Contextual Feedback:** Agents do not evaluate in isolation. They review Antigravity's output sequentially, with subsequent agents having access to the feedback provided by earlier agents. This ensures a cohesive "discussion" rather than redundant comments.
+- **Project Manager Consolidation:** After all agents have provided their `🔴 CONCERN`, `🟡 QUESTION`, or `🟢 NO CONCERN` verdicts, the Project Manager synthesizes the feedback into a single, unified directive to send back to Antigravity for the next iteration.
+- **Customizable Expert Roles:** Easily create and configure custom agents with specific system prompts and designated LLM providers.
+- **Quick Prompts:** One-click operations (e.g., Security Audit, Architecture Review, UX Critique) that bypass chat boilerplate and execute targeted reviews instantly.
+- **Multi-Provider LLM Support:** Full support for Anthropic (Claude) and OpenAI-compatible endpoints, allowing you to route different agents to different specialized models.
+- **Localization:** Native support for both English and Hungarian user interfaces.
+
+![Task Automation](src/screenshots/image3.png)
+
+## The Workflow
+
+1. **Task Definition:** The user defines a task using a clean Markdown document, optionally specifying Acceptance Criteria and a Definition of Done.
+2. **First Pass:** The raw task is sent to Antigravity without unnecessary boilerplate.
+3. **Agent Review:** Antigravity's completion is intercepted. Each enabled agent reads the response and the previous agent feedback, then outputs a structured evaluation using a designated LLM.
+4. **Consensus:** 
+   - If all agents return `🟢 NO CONCERN`, the task is automatically marked as **Done**.
+   - If any agent returns `🔴 CONCERN` or `🟡 QUESTION`, the Project Manager compiles the concerns and sends a follow-up directive to Antigravity.
+5. **Iteration:** The loop continues autonomously until a consensus is reached or the maximum round limit is hit.
+
+## Development
+
+This application is built using:
+- **Electron** for the desktop shell.
+- **React** & **TypeScript** for the user interface.
+- **Vite** for fast, modern frontend tooling.
+
+### Getting Started
+
+1. Clone the repository.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run the development environment:
+   ```bash
+   npm run dev
+   ```
+
+### Running Tests
+The project includes a robust testing suite for the orchestration engine:
 ```bash
-npm install
-npm run dev
+npm run test
 ```
 
-Production-style local build:
+## License
 
-```bash
-npm run build
-npm start
-```
-
-## Current Implementation
-
-- Electron desktop shell with macOS tray menu.
-- React three-panel audit UI:
-  - Antigravity output and diff,
-  - Agents Council debate transcript,
-  - per-agent status markers and bridge settings.
-- Local JSON persistence under `data/`.
-- Audit artifacts under `docs/sessions/{slug}/`.
-- LLM provider layer:
-  - local deterministic mock reviewers by default,
-  - OpenAI-compatible API adapter,
-  - Anthropic API adapter.
-- Antigravity bridge:
-  - manual clipboard handoff,
-  - file-drop outbox,
-  - optional CLI chat handoff when autonomous outbound is enabled,
-  - Direct Chat over local Chrome DevTools Protocol (CDP) when Antigravity is launched with remote debugging.
-
-## Environment Variables
-
-OpenAI-compatible provider:
-
-```bash
-export OPENAI_API_KEY=...
-```
-
-Anthropic provider:
-
-```bash
-export ANTHROPIC_API_KEY=...
-```
-
-The app defaults to mock reviewers so it can run without API keys.
-
-You can also set API keys inside the app in the Settings panel. Those values are stored locally in `data/config.json`, which is ignored by git.
-
-## Double-Click Start
-
-In Finder, double-click:
-
-```text
-Start Agents Council.command
-```
-
-The command file installs dependencies if needed, then starts the Agents Council desktop app. The old `Start Council.command` launcher is kept as a compatibility shortcut.
-
-Debug mode with DevTools:
-
-```bash
-COUNCIL_DEBUG=1 npm run dev
-```
-
-## Direct Antigravity Chat
-
-Agents Council can read and send text to the live Antigravity chat UI through a local CDP port.
-
-1. Double-click:
-
-```text
-Start Antigravity Debug.command
-```
-
-2. Open Agents Council Settings.
-3. Enable `Direct Chat (CDP)`.
-4. Keep host `127.0.0.1`, port `9000`, and target hint `antigravity`.
-5. Set outbound mode to `Direct Chat (CDP)` if directives should be sent straight into Antigravity chat.
-
-The CDP port should stay local only. Do not expose it to the network.
-
-## Audit Flow
-
-1. Start Antigravity with `Start Antigravity Debug.command`.
-2. In Agents Council, start a Live Audit from the active Antigravity chat.
-3. Run an Agents Council round.
-3. Member agents emit one of:
-   - `🔴 CONCERN`
-   - `🟡 QUESTION`
-   - `🟢 NO CONCERN`
-4. The PM synthesizes the round.
-5. If blockers remain, Agents Council writes `docs/sessions/{slug}/directive.md`.
-6. If every agent is green after at least two rounds, the PM emits the final `.` marker and Agents Council writes `docs/sessions/{slug}/APPROVED.md`.
-
-File/folder based audit is still available as a fallback from the left rail.
-
-## Key Docs
-
-- `docs/councilspec.md`
-- `docs/integration/antigravity-bridge.md`
-- `docs/integration/phase0-validation.md`
-- `docs/prompts/audit-council-prompts.md`
+Open Source under the MIT License. Developed for the Interdesigncorp-lab ecosystem.
