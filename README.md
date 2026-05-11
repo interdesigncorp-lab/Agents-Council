@@ -1,4 +1,4 @@
-# Antigravity Multiagent Council (v1.0)
+# Multiagent Council for Antigravity (v1.0)
 
 Antigravity Multiagent Council is an advanced, autonomous orchestration system built on Electron and React. It acts as a specialized AI council that evaluates, reviews, and iteratively refines tasks executed by the core Antigravity AI system. By utilizing multiple LLM-powered agents with distinct roles, the system ensures that AI-generated code meets the highest standards before it is accepted.
 
