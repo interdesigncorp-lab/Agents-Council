@@ -9,6 +9,15 @@ interface GenerateReviewInput {
   previousMessages: CouncilMessage[];
 }
 
+export interface GenerateTaskReviewInput {
+  provider: LlmProviderConfig;
+  agentName: string;
+  systemPrompt: string;
+  taskTitle: string;
+  taskDescription: string;
+  conversationHistory: string;
+}
+
 export async function generateReview(input: GenerateReviewInput): Promise<string> {
   if (input.provider.provider === "openai_compatible") {
     return callOpenAiCompatible(input);
@@ -19,6 +28,25 @@ export async function generateReview(input: GenerateReviewInput): Promise<string
   }
 
   return providerFailureReview(input, `Unsupported LLM provider: ${String(input.provider.provider)}.`);
+}
+
+export async function generateAgentTaskReview(input: GenerateTaskReviewInput): Promise<string> {
+  if (String(input.provider.provider) === "mock") {
+    if (input.conversationHistory.includes("Still working on it.")) {
+      return `Mock evaluation completed.\n\n🔴 CONCERN`;
+    }
+    return `Mock evaluation completed.\n\n🟢 NO CONCERN`;
+  }
+
+  if (input.provider.provider === "openai_compatible") {
+    return callOpenAiCompatibleTask(input);
+  }
+
+  if (input.provider.provider === "anthropic") {
+    return callAnthropicTask(input);
+  }
+
+  return `I could not run the review because the configured LLM provider is not available.\n\nReason: Unsupported LLM provider: ${String(input.provider.provider)}.\n\n🔴 CONCERN — Unsupported provider`;
 }
 
 export async function testLlmProviderConnection(provider: LlmProviderConfig): Promise<{ ok: boolean; message: string }> {
@@ -132,6 +160,66 @@ async function callAnthropic(input: GenerateReviewInput): Promise<string> {
   return json.content?.find((part) => part.type === "text")?.text ?? providerFailureReview(input, `${input.provider.label} returned no content.`);
 }
 
+async function callOpenAiCompatibleTask(input: GenerateTaskReviewInput): Promise<string> {
+  const apiKey = resolveApiKey(input.provider);
+  if (!apiKey) {
+    return `No API key found for ${input.provider.label}.\n\n🔴 CONCERN — Missing API key`;
+  }
+
+  const response = await fetch(`${input.provider.baseUrl ?? "https://api.openai.com/v1"}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model: input.provider.model,
+      temperature: input.provider.temperature,
+      messages: [
+        { role: "system", content: taskSystemPrompt(input.systemPrompt) },
+        { role: "user", content: taskUserPrompt(input) }
+      ]
+    })
+  });
+
+  if (!response.ok) {
+    return `Provider error ${response.status} from ${input.provider.label}.\n\n🔴 CONCERN — API Error`;
+  }
+
+  const json = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+  return json.choices?.[0]?.message?.content ?? `No content returned from ${input.provider.label}.\n\n🔴 CONCERN — Empty response`;
+}
+
+async function callAnthropicTask(input: GenerateTaskReviewInput): Promise<string> {
+  const apiKey = resolveApiKey(input.provider);
+  if (!apiKey) {
+    return `No API key found for ${input.provider.label}.\n\n🔴 CONCERN — Missing API key`;
+  }
+
+  const response = await fetch(`${input.provider.baseUrl ?? "https://api.anthropic.com/v1"}/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01"
+    },
+    body: JSON.stringify({
+      model: input.provider.model,
+      max_tokens: 1400,
+      temperature: input.provider.temperature,
+      system: taskSystemPrompt(input.systemPrompt),
+      messages: [{ role: "user", content: taskUserPrompt(input) }]
+    })
+  });
+
+  if (!response.ok) {
+    return `Provider error ${response.status} from ${input.provider.label}.\n\n🔴 CONCERN — API Error`;
+  }
+
+  const json = (await response.json()) as { content?: Array<{ type: string; text?: string }> };
+  return json.content?.find((part) => part.type === "text")?.text ?? `No content returned from ${input.provider.label}.\n\n🔴 CONCERN — Empty response`;
+}
+
 function resolveApiKey(provider: LlmProviderConfig): string | undefined {
   const configured = provider.apiKey?.trim();
   if (configured) return configured;
@@ -196,4 +284,30 @@ function providerFailureReview(input: GenerateReviewInput, reason: string): stri
 Reason: ${reason}
 
 🔴 CONCERN — ${reason}`;
+}
+
+function taskSystemPrompt(customPrompt: string): string {
+  const base = customPrompt.trim();
+  if (base.includes("🔴 CONCERN") && base.includes("🟢 NO CONCERN")) {
+    return base;
+  }
+
+  return `${base}
+
+At the end of EVERY response you give, include EXACTLY ONE of these status markers on its own line:
+🔴 CONCERN — [if you have a concern that requires action, or if Antigravity's response is insufficient]
+🟡 QUESTION — [if you need clarification from Antigravity before deciding]
+🟢 NO CONCERN — [if you are completely satisfied with Antigravity's response and the task can be marked as done]
+The orchestrator parses this marker. It must be on its own line, exactly as shown.`;
+}
+
+function taskUserPrompt(input: GenerateTaskReviewInput): string {
+  return `Task: ${input.taskTitle}
+Description:
+${input.taskDescription}
+
+Conversation History (including Antigravity's response and any agents before you):
+${input.conversationHistory}
+
+Please evaluate Antigravity's latest response according to your role. Remember to output exactly one status marker at the end.`;
 }

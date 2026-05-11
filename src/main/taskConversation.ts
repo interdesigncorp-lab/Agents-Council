@@ -4,8 +4,10 @@ import type {
   AppLanguage,
   CouncilTask,
   TaskConversation,
-  TaskConversationMessage
+  TaskConversationMessage,
+  LlmProviderConfig
 } from "../shared/types.js";
+import { generateAgentTaskReview } from "./llm.js";
 
 export function createTaskConversation(taskId: string, language: AppLanguage = "en"): TaskConversation {
   const now = new Date().toISOString();
@@ -139,17 +141,17 @@ export function appendAntigravityOutbound(conversation: TaskConversation, prompt
   ]);
 }
 
-export function runAutonomousProgressReview(
+export async function runAutonomousProgressReview(
   conversation: TaskConversation,
   task: CouncilTask,
   agents: AgentDefinition[],
+  llmProviders: LlmProviderConfig[],
   maxRounds: number,
   language: AppLanguage = "en"
-): TaskConversation {
+): Promise<TaskConversation> {
   const text = copy(language);
   const enabledAgents = agents.filter((agent) => agent.enabled);
   const latestReply = latestAntigravityReply(conversation);
-  const completed = latestReply ? looksComplete(latestReply) : false;
   const sentRounds = conversation.messages.filter((message) => message.actor === "antigravity_out").length;
   const roundLimit = Math.min(50, Math.max(1, Math.round(maxRounds || 10)));
   const messages: TaskConversationMessage[] = [
@@ -161,21 +163,53 @@ export function runAutonomousProgressReview(
     return appendMessages({ ...conversation, status: "running" }, messages);
   }
 
+  // Ensure all prior agent feedback is available in the loop
+  let conversationHistory = `Antigravity Response:\n\n${latestReply}`;
+  let allCompleted = true;
+
   for (const agent of enabledAgents) {
-    const marker = completed ? "no_concern" : agent.isDevilAdvocate ? "question" : "concern";
+    const provider = llmProviders.find((p) => p.id === agent.providerId) || llmProviders[0];
+    
+    let reviewText = "";
+    if (!provider) {
+      reviewText = `Missing LLM provider configuration for ${agent.name}.\n\n🔴 CONCERN — Cannot verify`;
+    } else {
+      try {
+        reviewText = await generateAgentTaskReview({
+          provider,
+          agentName: agent.name,
+          systemPrompt: agent.systemPrompt,
+          taskTitle: task.title,
+          taskDescription: task.markdown || "No description.",
+          conversationHistory
+        });
+      } catch (error) {
+        reviewText = `Failed to generate review: ${error instanceof Error ? error.message : String(error)}\n\n🔴 CONCERN — Review failed`;
+      }
+    }
+
+    const completed = /🟢 NO CONCERN/.test(reviewText);
+    const marker = completed ? "no_concern" : /🟡 QUESTION/.test(reviewText) ? "question" : "concern";
+    
+    if (!completed) {
+      allCompleted = false;
+    }
+
     messages.push(
       createMessage(
         task.id,
         "agent",
         agent.name,
-        progressAgentResponse(agent, task, completed, language),
+        reviewText,
         agent.id,
         marker
       )
     );
+
+    conversationHistory += `\n\n${agent.name} says:\n${reviewText}`;
   }
 
-  if (completed) {
+  if (allCompleted) {
     messages.push(
       createMessage(task.id, "pm", "Project Manager", text.autonomousDone),
       createMessage(task.id, "system", "Agents Council", text.taskCompleted)
@@ -183,12 +217,20 @@ export function runAutonomousProgressReview(
     return appendMessages({ ...conversation, status: "done" }, messages);
   }
 
+
+
   if (sentRounds >= roundLimit) {
     messages.push(createMessage(task.id, "system", "Agents Council", text.maxRoundsReached(roundLimit)));
     return appendMessages({ ...conversation, status: "paused" }, messages);
   }
 
-  const directive = buildAntigravityDirective(task, enabledAgents, language, text.followUpPrompt(latestReply));
+  // Compile unified feedback
+  const feedbackBlocks = messages
+    .filter((m) => m.actor === "agent")
+    .map((m) => `**${m.label} feedback:**\n${m.content}`);
+  const combinedFeedback = feedbackBlocks.join("\n\n---\n\n");
+
+  const directive = buildAntigravityDirective(task, enabledAgents, language, text.followUpPrompt(combinedFeedback));
   messages.push(
     createMessage(task.id, "pm", "Project Manager", text.followUpReady),
     createMessage(task.id, "antigravity_out", "To Antigravity", directive)

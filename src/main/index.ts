@@ -298,10 +298,11 @@ function registerIpc(): void {
   });
 
   ipcMain.handle("taskConversations:reviewAntigravityProgress", async (_event, task: CouncilTask, maxRounds: number) => {
-    const next = runAutonomousProgressReview(
+    const next = await runAutonomousProgressReview(
       ensureTaskConversation(task.id),
       task,
       config.agentDefinitions,
+      config.llmProviders,
       maxRounds,
       config.language
     );

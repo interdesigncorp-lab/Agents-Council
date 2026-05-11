@@ -143,24 +143,26 @@ test("compactTaskConversation removes legacy human approval state", () => {
   assert.equal(compacted.messages.some((message) => message.label === "Human-in-loop"), false);
 });
 
-test("runAutonomousProgressReview marks task done when Antigravity gives completion evidence", () => {
+test("runAutonomousProgressReview marks task done when Antigravity gives completion evidence", async () => {
   const conversation = appendAntigravityReply(
     runTaskConversationRound(createTaskConversation(task.id), task, agents, ""),
     "Done. Summary: implemented provider health tracking. Tests pass with npm test."
   );
 
-  const reviewed = runAutonomousProgressReview(conversation, task, agents, 10);
+  const mockProviders = [{ id: "mock-1", label: "Mock", provider: "mock", model: "mock", temperature: 0 }] as any[];
+  const reviewed = await runAutonomousProgressReview(conversation, task, agents, mockProviders, 10);
 
   assert.equal(reviewed.status, "done");
   assert.ok(reviewed.messages.some((message) => message.content.includes("task is done")));
 });
 
-test("runAutonomousProgressReview pauses when max autonomous rounds is reached", () => {
+test("runAutonomousProgressReview pauses when max autonomous rounds is reached", async () => {
   const first = runTaskConversationRound(createTaskConversation(task.id), task, agents, "");
   const second = runTaskConversationRound(first, task, agents, "Follow up");
   const withReply = appendAntigravityReply(second, "Still working on it.");
 
-  const reviewed = runAutonomousProgressReview(withReply, task, agents, 2);
+  const mockProviders = [{ id: "mock-1", label: "Mock", provider: "mock", model: "mock", temperature: 0 }] as any[];
+  const reviewed = await runAutonomousProgressReview(withReply, task, agents, mockProviders, 2);
 
   assert.equal(reviewed.status, "paused");
   assert.ok(reviewed.messages.some((message) => message.content.includes("round limit")));
