@@ -1,4 +1,4 @@
-# Antigravity Multiagent Council
+# Antigravity Multiagent Council (v1.0)
 
 Antigravity Multiagent Council is an advanced, autonomous orchestration system built on Electron and React. It acts as a specialized AI council that evaluates, reviews, and iteratively refines tasks executed by the core Antigravity AI system. By utilizing multiple LLM-powered agents with distinct roles, the system ensures that AI-generated code meets the highest standards before it is accepted.
 
@@ -43,21 +43,57 @@ This application is built using:
 
 ### Getting Started
 
-1. Clone the repository.
-2. Install dependencies:
+Prerequisites:
+- [Node.js](https://nodejs.org/) (v18 or higher recommended)
+- `npm` (comes with Node.js)
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Interdesigncorp-lab/Antigraviti-multiangent.git
+   cd Antigraviti-multiangent
+   ```
+
+2. **Install dependencies**
    ```bash
    npm install
    ```
-3. Run the development environment:
-   ```bash
-   npm run dev
-   ```
 
-### Running Tests
-The project includes a robust testing suite for the orchestration engine:
-```bash
-npm run test
-```
+3. **Available Scripts**
+   The project uses platform-agnostic `npm` scripts that run smoothly on Windows, Mac, and Linux:
+
+   - **Start Development Mode:**
+     Runs both the React renderer (Vite) and the Electron main process concurrently.
+     ```bash
+     npm run dev
+     ```
+   - **Build for Production:**
+     Compiles both the main process TypeScript and Vite renderer frontend into the `dist/` folder.
+     ```bash
+     npm run build
+     ```
+   - **Start Production Build:**
+     Runs the built application from the `dist/` directory. (Make sure to build first).
+     ```bash
+     npm start
+     ```
+   - **Typecheck:**
+     Validates TypeScript typings across the entire project without emitting files.
+     ```bash
+     npm run typecheck
+     ```
+   - **Run Tests:**
+     Executes the internal orchestration engine tests.
+     ```bash
+     npm run test
+     ```
+
+## Open Source & Community
+
+**Version 1.0** of the Antigravity Multiagent Council is officially open-source! We strongly encourage developers to fork the repository, build new features, integrate more agent roles, and contribute back. This is a foundational release, and you are welcome to experiment and extend its capabilities.
+
+## Disclaimer & Liability
+
+**No Liability:** This software is provided "as is", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and non-infringement. In no event shall the authors, Interdesigncorp-lab, or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the software or the use or other dealings in the software. Please exercise caution when executing autonomous AI-driven code.
 
 ## License
 
